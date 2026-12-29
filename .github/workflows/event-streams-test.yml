@@ -1,0 +1,20 @@
+name: event-streams-test
+on:
+  pull_request:
+permissions:
+  pull-requests: read
+  contents: read
+jobs:
+  try:
+    runs-on: ubuntu-slim
+    steps:
+      - name: GITHUB_TOKEN でサブスクリプションを作ってみる
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          gh --version | head -1
+          gh api -X POST /event-subscriptions -f "resource_url=$PR_URL" \
+            -f 'event_types[]=com.github.pull_request.state.changed.v1' -i || true
+          echo "--- list"
+          gh api /event-subscriptions || true
